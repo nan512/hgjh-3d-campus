@@ -9461,7 +9461,21 @@ const SPOTS = [
   { name:'田徑場', at:[330,190], yaw:Math.PI },
 ];
 const wSpot = document.getElementById('wSpot');
-wSpot.innerHTML = SPOTS.map((s,i) => `<option value="${i}">${s.name}</option>`).join('');
+{ // v644：依棟別分組
+  const GROUPS = [['校門與戶外', n => /^(校門口|汽車停車場|停車場旁|樹人街|田徑場)/.test(n)], ['A棟 行政大樓', n => /^A棟/.test(n)], ['C棟', n => /^C棟/.test(n)], ['D棟', n => /^D棟/.test(n)],
+    ['E棟 專科教室棟', n => /^E棟/.test(n)], ['學生活動中心', n => /^學生活動中心/.test(n)], ['Q棟 音樂館', n => /^音樂館/.test(n)],
+    ['G棟', n => /^G(棟|、F)/.test(n)], ['F棟', n => /^F棟/.test(n)], ['I棟', n => /^I棟/.test(n)], ['其他', n => true]];
+  const fl = n => { const m = n.match(/(B1|[1-4]F)/); return !m ? -1 : m[1] === 'B1' ? 0 : +m[1][0]; };
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+  const used = new Set();
+  wSpot.innerHTML = GROUPS.map(([g, test]) => {
+    const items = SPOTS.map((s, i) => [s, i]).filter(([s, i]) => !used.has(i) && test(s.name));
+    items.forEach(([s, i]) => used.add(i));
+    if (!items.length) return '';
+    items.sort((a, b) => fl(a[0].name) - fl(b[0].name) || a[1] - b[1]);
+    return `<optgroup label="${esc(g)}">` + items.map(([s, i]) => `<option value="${i}">${esc(s.name)}</option>`).join('') + '</optgroup>';
+  }).join('');
+  wSpot.value = '0'; }
 wSpot.onchange = () => spawn(SPOTS[+wSpot.value]);
 const downRay = new THREE.Raycaster(); const sideRay = new THREE.Raycaster();
 const DOWN = new THREE.Vector3(0,-1,0);
