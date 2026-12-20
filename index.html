@@ -1379,15 +1379,22 @@ function showWalkPins(bid){ walkPins.forEach(p => p.o.visible = SHOW_PHOTOS && p
     board.scale.set(1.75, 1.0, 1); board.position.copy(at(376, 405.35, L1 + 4.95)); scene.add(board); }
 
   // 北端出口外：通往田徑場的階梯＋淺綠色欄杆
-  { const N = 6, rise = 0.38, run = 1.4, cx = 392.7, y0 = 336.6;
-    for (let k = 0; k < N; k++) box(12, (k+1)*rise, run, conc, cx, y0 - (k+0.5)*run, L1 + (k+1)*rise/2, { walk:true });
-    box(16, N*rise, 6, conc, cx, y0 - N*run - 3, L1 + N*rise/2, { walk:true });
+  // 使用者指定：原本出口外的高平台刪除；淺綠色鐵欄（連兩側柱子）在操場邊看台線上，前面空缺的部分做成 10 階的階梯，鐵欄站在最上層（與看台同高）
+  { const cx = 392.7, top = L1 + 3*0.9;   // 鐵欄站在看台最上層（與看台同高）
     const teal = new THREE.MeshStandardMaterial({ color:0x8fd6bf, roughness:.6 });
-    const top = L1 + N*rise, yr = y0 - N*run - 5.6;
-    box(12, 0.3, 0.3, teal, cx, yr, top + 2.6); box(12, 0.3, 0.3, teal, cx, yr, top + 0.3);
-    for (let x = cx - 5.7; x <= cx + 5.7; x += 0.8) box(0.2, 2.4, 0.2, teal, x, yr, top + 1.45);
-    box(12, 2.6, 0.5, hidden, cx, yr, top + 1.3, { block:true });
-    [cx - 6.5, cx + 6.5].forEach(x => box(1.2, 3.2, 1.2, conc, x, yr, top + 1.6, { block:true })); }
+    const yE = x => 338 - (x - 165)*40/260, ang = Math.atan2(-40, 260);
+    const along = (w, h, d, m, t, off, y, o = {}) => {   // t：沿操場邊從 cx 起算的距離；off：往南偏移
+      const px = cx + Math.cos(ang)*t, py = yE(cx) + Math.sin(ang)*t, nx = -Math.sin(ang), ny = Math.cos(ang);   // (nx,ny) 朝南
+      const v = W(px + nx*off, py + ny*off), b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+      b.position.set(v.x, y, -v.y); b.rotation.y = -ang; b.castShadow = o.shadow !== false; b.receiveShadow = true; scene.add(b);
+      if (o.block) BLOCKERS.push(b); if (o.walk) WALKABLE.push(b); return b; };
+    // 鐵欄前（南側）：10 階階梯，從地面上到鐵欄（與看台最上層同高），總深度和看台一樣
+    { const NS = 10, rs = (top - L1)/NS, rn = 7.5/NS;
+      for (let k = 0; k < NS; k++){ const h = (NS - k)*rs; along(14.2, h, rn + 0.02, conc, 0, -0.05 + (k + 0.5)*rn, L1 + h/2, { walk:true, block:true }); } }
+    along(12, 0.3, 0.3, teal, 0, 0.5, top + 2.6); along(12, 0.3, 0.3, teal, 0, 0.5, top + 0.3);
+    for (let t = -5.7; t <= 5.7; t += 0.8) along(0.2, 2.4, 0.2, teal, t, 0.5, top + 1.45, { shadow:false });
+    along(12, 2.6, 0.5, hidden, 0, 0.5, top + 1.3, { block:true, shadow:false });
+    [-6.5, 6.5].forEach(t => along(1.2, 3.2, 1.2, conc, t, 0.6, top + 1.6, { block:true })); }
 }
 
 /* ---------- E 棟 1F 東排面向西側空地的牆：健康中心、人事室（照實景照片） ----------
@@ -6940,10 +6947,10 @@ function latRail(x1, x2, yc, base){
       const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.6, 8, 8), M(0x5a4a3a, .9)); tr.position.set(p.x, L1 + 4, -p.y); tr.castShadow = true; scene.add(tr); BLOCKERS.push(tr);
       const cn = new THREE.Mesh(new THREE.SphereGeometry(r*0.55, 12, 9), M(0x4f6f38, .95)); cn.scale.y = 0.7; cn.position.set(p.x, L1 + 8 + r*0.2, -p.y); cn.castShadow = true; scene.add(cn); });
     [[334, 392], [334, 445]].forEach(([x, y]) => { const p = W(x, y), s = new THREE.Mesh(new THREE.ConeGeometry(1.4, 3.6, 9), M(0x3f6a34, .95)); s.position.set(p.x, L1 + 1.8, -p.y); scene.add(s); }); }
-  // 2F 陽台樓板挑出＋空心花磚欄杆（南端廁所那一跨沒有陽台）
+  // 2F 陽台樓板挑出（南端廁所那一跨沒有陽台）
   const YB = YN + 1 + 7*(YS - YN - 2)/8 + 0.75;
   box(XF, YN, XF + 1.8, YB, L2 - 0.55, 0.55, ledge);
-  box(XF + 1.5, YN, XF + 1.8, YB, L2, 1.05*U, brkM(YB - YN, 1.05*U), { shadow:false }); box(XF + 1.45, YN, XF + 1.85, YB, L2 + 1.05*U, 0.15, ledge, { shadow:false });
+  // 使用者指正：這裡沒有空心花磚矮牆（已刪除）
   // 跨：方柱（粉紅落水管）
   const P = []; for (let i = 0; i <= 8; i++) P.push(YN + 1 + i*(YS - YN - 2)/8);
   P.forEach(y => { box(XF, y - 0.75, XF + 1.1, y + 0.75, L1, ch, gran); box(XF + 1.1, y - 0.18, XF + 1.45, y + 0.18, L1, ch + 1.05*U, pink, { shadow:false });
@@ -6995,6 +7002,11 @@ function latRail(x1, x2, yc, base){
       box(GX + 0.1, fa, XF, fa + 0.12, L1, 1.0*U, peb, { shadow:false }); box(GX + 0.1, fb - 0.12, XF, fb, L1, 1.0*U, peb, { shadow:false });   // 鵝卵石牆裙
       [[fa + 0.12, fa + 0.16], [fb - 0.16, fb - 0.12]].forEach(([p, q]) => box(GX + 0.1, p, XF, q, L1 + 1.0*U, 0.12, pink, { shadow:false }));
       box(GX, fa, XF + 0.25, fb, L1 + CH - 0.05, 0.05, M(0xd8d6d0, .9), { shadow:false });   // 門廊天花（洗石子）
+      if (fi){   // 2F～4F 門廊口矮牆：比照 A 棟前的矮牆（實心淺米色矮牆＋深咖啡色壓頂、外側灰色嵌板；使用者指定）
+        const ph = 1.1*U;
+        box(XF - 0.25, fa, XF + 0.25, fb, L1, ph, M(0xd6d2c8, .9), { block:true, shadow:false });
+        box(XF - 0.3, fa - 0.05, XF + 0.3, fb + 0.05, L1 + ph, 0.12, M(0x5b3a2a, .6), { shadow:false });
+        for (let y = fa + 0.6; y < fb - 0.6; y += 1.25) box(XF + 0.25, y, XF + 0.29, y + 0.75, L1 + 0.25*U, 0.55*U, M(0x8d8a83, .9), { shadow:false }); }
       // 落地窗（退在 GX）：四扇鋁框玻璃＋上方氣窗
       const dH = 2.35*U, tH = CH - 0.35;
       box(GX + 0.06, fa, GX + 0.12, fb, L1, dH, glassT, { block:true, shadow:false }); box(GX + 0.06, fa, GX + 0.12, fb, L1 + dH + 0.15, tH - dH - 0.15, glassT, { shadow:false });
@@ -7898,21 +7910,24 @@ const __cdOpen0 = scene.children.length;
   { const st = M(0x8b7a5a, .9); const b = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 4.2, 6), st); b.rotation.x = 0.45; at(272.2, 395.9, L + 1.9, b); }   // 支撐木棍
   // 人孔蓋
   { const mh = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.05, 20), M(0x4e4a44, .6)); at(259, 448, L + 0.03, mh); }
+  const __gate0 = scene.children.length;   // 北端看台＋鐵門＋矮牆這一組（之後整組再往北移到操場邊的水泥階梯旁）
   // ---- 北端：三層看台階梯＋中間樓梯＋鐵門＋波浪頂矮牆
   const conc = M(0x9a9a94, .9), concT = M(0xaeada6, .9), nose = M(0xd5a088, .75);
   const YT = 331, YF = 338.5, TR = 0.9;                    // 階梯頂（牆腳）y、最前緣 y、每層看台高
   const GX0 = 258.5, GX1 = 265.5;                          // 中間樓梯
   for (let i = 0; i < 3; i++){ const yb = YF - 2.5*i;     // 看台（兩翼）
     [[XA, GX0], [GX1, XB]].forEach(([a, b]) => { box(a, YT, b, yb, L, TR*(i + 1), conc, { walk:true }); box(a, yb - 0.6, b, yb, L + TR*(i + 1), 0.02, concT, { walk:true, shadow:false }); }); }
-  for (let k = 0; k < 6; k++){ const yb = YF - 1.25*k, h = 0.45*(k + 1);   // 中間樓梯：六階，踏面前緣鋪磚紅色磁磚
+  const GTOP = L + TRACK_M / M_PER_FLOOR * FLOOR_H;       // 鐵門站在操場地面高度（使用者指定）
+  for (let k = 0; k < 6; k++){ const yb = YF - 1.25*k, h = (GTOP - L)/6*(k + 1);   // 中間樓梯：六階，從草地上到操場高度（鐵門），踏面前緣鋪磚紅色磁磚
     box(GX0, YT, GX1, yb, L, h, conc, { walk:true }); box(GX0, yb - 0.4, GX1, yb, L + h, 0.02, nose, { walk:true, shadow:false }); }
   const TOPY = L + 3*TR;                                   // 階梯頂高度
   // 花崗石柱＋綠色鐵門（關著）
   const granP = M(0xa9a59c, .85), gate = M(0x3e5a52, .55);
   [GX0 - 0.8, GX1 + 0.8].forEach(x => box(x - 0.8, YT - 1.5, x + 0.8, YT + 0.1, L, 3*TR + 3.4, granP, { block:true }));
-  box(GX0, YT - 0.85, GX1, YT - 0.65, TOPY + 0.2, 0.25, gate); box(GX0, YT - 0.85, GX1, YT - 0.65, TOPY + 2.6, 0.25, gate); box(GX0, YT - 0.85, GX1, YT - 0.65, TOPY + 1.5, 0.12, gate);
-  for (let x = GX0 + 0.3; x < GX1; x += 0.55) box(x - 0.05, YT - 0.8, x + 0.05, YT - 0.7, TOPY + 0.2, 2.65, gate, { shadow:false });
-  box(GX0, YT - 0.9, GX1, YT - 0.6, TOPY, 2.9, new THREE.MeshBasicMaterial({ visible:false }), { block:true });
+  box(GX0, YT - 0.85, GX1, YT - 0.65, GTOP + 0.2, 0.25, gate); box(GX0, YT - 0.85, GX1, YT - 0.65, GTOP + 2.6, 0.25, gate); box(GX0, YT - 0.85, GX1, YT - 0.65, GTOP + 1.5, 0.12, gate);
+  for (let x = GX0 + 0.3; x < GX1; x += 0.55) box(x - 0.05, YT - 0.8, x + 0.05, YT - 0.7, GTOP + 0.2, 2.65, gate, { shadow:false });
+  box(GX0, YT - 0.9, GX1, YT - 0.6, GTOP, 2.9, new THREE.MeshBasicMaterial({ visible:false }), { block:true });
+  box(GX0, YT - 1.5, GX1, YT, L, GTOP - L, conc, { walk:true });   // 鐵門底下的門檻（操場高度）
   // 兩翼波浪頂矮牆＋鐵欄杆
   const rail = M(0x55605a, .5), step = 0.5, hW = x => 2.0 + 0.75*Math.sin((x - XA)/12*2*Math.PI + 0.6);
   for (let x = XA; x < XB - 0.01; x += step){ if (x + step > GX0 - 1.6 && x < GX1 + 1.6) continue;
@@ -7921,12 +7936,21 @@ const __cdOpen0 = scene.children.length;
     box(a, YT - 0.5, b, YT - 0.3, rt, 0.12, rail, { shadow:false }); box(a, YT - 0.5, b, YT - 0.3, rt - 1.2, 0.08, rail, { shadow:false });
     for (let x = a + 0.3; x < b; x += 2.4) box(x - 0.06, YT - 0.48, x + 0.06, YT - 0.32, TOPY + hW(x) - 0.2, rt - TOPY - hW(x) + 0.3, rail, { shadow:false });
     box(a, YT - 0.8, b, YT, TOPY, rt - TOPY + 0.1, new THREE.MeshBasicMaterial({ visible:false }), { block:true }); });
-  // 牆後到田徑場高台邊：補到田徑場高度
-  box(XA, 316, XB, YT - 0.8, L, TRACK_M / M_PER_FLOOR * FLOOR_H, conc, { walk:true });
+  const __gate1 = scene.children.length;
+  // （原本牆後補到田徑場高度的水泥平台已拿掉：北邊改由操場邊的 3 層水泥階梯接到田徑場）
   // 使用者指定：草地（含雕塑）與北端階梯往 A 棟方向（南）移 5 公尺；南段鋪面不動，北邊空出來的地方補成田徑場高台
   const DS = 5/0.4375;
   scene.children.slice(__cdOpen0).forEach(o => { if (PY/2 + o.position.z < LS + 0.5){ o.position.z += DS; o.updateMatrixWorld(true); } });
-  box(XA, 316, XB, 316 + DS + 0.1, L, TRACK_M / M_PER_FLOOR * FLOOR_H, conc, { walk:true });
+  // 使用者指定：鐵門＋波浪頂矮牆（連同前面的看台階梯）整組往北移，緊貼操場邊 3 層水泥階梯的南緣（西端剛好相接）
+  const DN = 16.7;   // 牆的北面剛好落在操場邊（x 262 處），看台與操場邊那一道連成一線
+  scene.children.slice(__gate0, __gate1).forEach(o => { o.position.z -= DN; o.updateMatrixWorld(true); });
+  // 使用者指定：角度和操場邊長看台一致 → 整組以牆北面中點為軸，轉到與操場邊（165,338）→（425,298）同一斜度，牆北面剛好落在操場邊上
+  { const ang = Math.atan2(-40, 260), c = Math.cos(ang), sn = Math.sin(ang);
+    const PX0 = (XA + XB)/2, PY0 = YT + DS - DN - 0.8, Pv = W(PX0, PY0), pzx = Pv.x, pzz = -Pv.y;
+    const shiftZ = (338 - (PX0 - 165)*40/260) - PY0 - 0.8;   // 牆站在操場邊線上（牆南面＝操場邊），牆後的看台與兩側長看台的每一層完全對齊
+    scene.children.slice(__gate0, __gate1).forEach(o => { const dx = o.position.x - pzx, dz = o.position.z - pzz;
+      o.position.x = pzx + dx*c - dz*sn; o.position.z = pzz + dx*sn + dz*c + shiftZ; o.rotation.y += -ang; o.updateMatrixWorld(true); }); }
+  pav(XA, 326, XB, YF + DS);   // 看台前到草地前步道之間補方磚鋪面（看台斜了，北緣放寬，壓在看台底下）
 }
 
 /* ---------- 校門右側：沿公園路的學校圍牆與人行道（影片 IMG_2248）----------
@@ -9841,6 +9865,49 @@ B['A'].floors[1].meshes.forEach(({ m }) => { m.material.color.set(0xf3f1ec); m.u
   });
   console.info('[v642] 細緻鵝卵石柱腳', nPeb, '件');
 }
+/* ---------- 早期遺留的球場看台：沿田徑場高台南緣（救國團東側 → 司令台南側），3 層水泥看台階梯，由操場邊往教室方向（南）一層層往下。
+   使用者指定：與 C、D 棟之間鐵門前的三層看台階梯是同一道看台 → 每層高、深、材質都照那段做；x 242～281（C、D 之間）那一段就用鐵門前原有的看台 ---------- */
+{ const base = TH, TR = 0.9, DP = 2.5;   // 每層高 0.9、深 2.5（與 C、D 之間看台相同）
+  const conc = new THREE.MeshStandardMaterial({ color:0x9a9a94, roughness:.9 }), concT = new THREE.MeshStandardMaterial({ color:0xaeada6, roughness:.9 });
+  const yAt = x => 338 - (x - 165)*40/260;   // 田徑場高台南緣（165,338）→（425,298）
+  const SEGS = [[[76, 357.3], [165, 338]], [[165, 338], [242, yAt(242)]], [[281, yAt(281)], [385.6, yAt(385.6)]], [[399.8, yAt(399.8)], [425, 298]]];   // x 385.6～399.8：E 棟北端淺綠色鐵欄前改成 10 階的階梯（另外做）
+  SEGS.forEach(([[ax, ay], [bx, by]], si) => {
+    const dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy), ux = dx/L, uy = dy/L;
+    let nx = -uy, ny = ux; if (ny < 0){ nx = -nx; ny = -ny; }   // 往南（教室那一側）
+    const LL = L + (si === 0 ? 2 : 0), ox = si === 0 ? 0 : 0;       // 第一段在轉角多伸一點，和第二段疊住不留縫
+    const put = (w, h, yb, m, off) => { const cx = ax + ux*LL/2 + nx*(off + w/2), cy = ay + uy*LL/2 + ny*(off + w/2), v = W(cx, cy);
+      const b = new THREE.Mesh(new THREE.BoxGeometry(LL, h, w), m); b.position.set(v.x, yb + h/2, -v.y); b.rotation.y = -Math.atan2(uy, ux);
+      b.castShadow = b.receiveShadow = true; scene.add(b); return b; };
+    for (let k = 0; k < 3; k++){ const w = (k + 1)*DP - 0.05, h = (3 - k)*TR;   // k=0 最靠操場、最高
+      const b = put(w, h, base, conc, -0.05); WALKABLE.push(b); BLOCKERS.push(b);
+      WALKABLE.push(put(0.6, 0.02, base + h, concT, w - 0.6 - 0.05)); }        // 每層前緣淺色收邊
+  });
+
+  // 使用者指定：看台最上緣（操場邊）一路補上圍牆，樣式照 C、D 棟之間鐵門兩側：波浪頂洗石子矮牆＋鐵欄杆；牆站在操場邊線北側（厚 0.8）
+  { const TOPY = base + 3*TR, rail = new THREE.MeshStandardMaterial({ color:0x55605a, roughness:.5 }), hid = new THREE.MeshBasicMaterial({ visible:false });
+    const WALLS = [[[76, 357.3], [165, 338]], [[165, 338], [242, yAt(242)]], [[281, yAt(281)], [385.7, yAt(385.7)]], [[399.7, yAt(399.7)], [425, 298]]];
+    let t0 = 0;
+    WALLS.forEach(([[ax, ay], [bx, by]]) => {
+      const dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy), ux = dx/L, uy = dy/L, ang = Math.atan2(uy, ux);
+      let nx = -uy, ny = ux; if (ny < 0){ nx = -nx; ny = -ny; }   // (nx,ny) 朝南
+      const hW = t => 2.0 + 0.75*Math.sin((t0 + t)/12*2*Math.PI + 0.6);
+      // 波浪頂牆：側面輪廓（沿牆長度 t、高度）擠出 0.8 厚
+      const pts = [new THREE.Vector2(0, 0), new THREE.Vector2(L, 0)];
+      for (let t = L; t >= -0.001; t -= 0.5) pts.push(new THREE.Vector2(Math.max(t, 0), 3*TR + hW(Math.max(t, 0))));
+      const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts), { depth:0.8, bevelEnabled:false });
+      const w = new THREE.Mesh(g, conc); const o = W(ax - nx*0.8, ay - ny*0.8);
+      w.position.set(o.x, base, -o.y); w.rotation.y = -ang; w.castShadow = w.receiveShadow = true; scene.add(w);
+      // 鐵欄杆（上下兩道橫桿＋每 2.4 一根立柱）與看不見的擋牆
+      const seg = (len, h, d, m, t, off, y) => { const v = W(ax + ux*t + nx*off, ay + uy*t + ny*off), b = new THREE.Mesh(new THREE.BoxGeometry(len, h, d), m);
+        b.position.set(v.x, y, -v.y); b.rotation.y = -ang; scene.add(b); return b; };
+      const rt = TOPY + 4.3;
+      seg(L, 0.12, 0.2, rail, L/2, -0.4, rt); seg(L, 0.08, 0.2, rail, L/2, -0.4, rt - 1.2);
+      for (let t = 0.3; t < L; t += 2.4){ const hb = TOPY + hW(t) - 0.2; seg(0.12, rt - hb, 0.16, rail, t, -0.4, (hb + rt)/2); }
+      BLOCKERS.push(seg(L, rt - base, 0.8, hid, L/2, -0.4, (base + rt)/2));
+      t0 += L; });
+  }
+}
+
 /* ---------- 效能：把不會動的零件合併（外觀不變，原物件保留給點選與步行碰撞用） ---------- */
 const PERF = { merged:0, from:0 };
 const _inv = new THREE.Matrix4(), _rel = new THREE.Matrix4(), _mb = new THREE.Box3(), _mc = new THREE.Vector3();
