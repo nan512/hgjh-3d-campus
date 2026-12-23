@@ -8580,23 +8580,31 @@ const __cdOpen0 = scene.children.length;
   const doorM = M(0x857c69, .6), lever = (x, y, z) => { box(x - .04, y, x + .04, y + .22, z - .05, z + .05, steel); box(x - .05, y + .16, x + .32, y + .22, z - .04, z + .04, steel); box(x - .07, y, x + .07, y + .08, z + .3, z + .44, steel); };
   const closed = ([a, b], txt, win = 0x59605f) => { jamb([a, b]); box(a, NY - .22, b, NY - .08, F + .2, HD, doorM, { block:true }); const c = (a + b)/2 + .1; box(c - .28, NY - .08, c + .28, NY - .05, F + 2.75, F + 3.6, khaki); box(c - .2, NY - .05, c + .2, NY - .03, F + 2.83, F + 3.52, M(win, .25)); plane(c, NY - .06, F + 3.78, .42, .15, plate(txt), Math.PI); lever(a + .2, NY - .08, F + 2.1);
     plane(c, NY - .055, F + 3.78, .42, .15, plate(txt), 0); };
-  closed(D2, '302', 0xaeb4ae); closed(D3, ''); closed(D5, ''); closed(D6, '');
+  closed(D3, ''); closed(D5, ''); closed(D6, '');
   // 走廊上半開的琴房：暗室
   jamb(D4, M(0xcbbd94, .6)); hid(D4[0], NY - .3, D4[1], NY - .1, 5); box(D4[0], NY - .4, D4[1], NY - .36, F, HD, dark);
   [[195.75], [189.7], [175.3]].forEach(([x]) => box(x - .1, NY, x + .1, NY + .09, F + 2.95, F + 3.3, M(0x3c4045, .5))); box(192.55, NY, 192.75, NY + .04, F + 3.05, F + 3.3, M(0xe9e2c4, .6));   // 讀卡機、開關
-  // ---- 琴房（門開著那間）：直立鋼琴、百葉窗、冷氣、窗簾、木框吸音板
-  { const RY = 506, rx0 = 190.6; jamb(D1); wallY(RY, NY - .35, rx0 - .2, rx0, [1], [], false); box(rx0, RY - .2, xi1, RY, F, CE, white, { block:true }); box(xi1 - .06, RY, xi1, NY - .35, F, CE, white);
-    const fl = M(0xffffff, .9); fl.map = tex(128, 128, g => { g.fillStyle = '#aaa8a3'; g.fillRect(0, 0, 128, 128); for (let i = 0; i < 2200; i++){ g.fillStyle = i % 2 ? 'rgba(255,255,255,.22)' : 'rgba(60,60,60,.2)'; g.fillRect(Math.random()*128, Math.random()*128, 2, 2); } }, [3, 6]);
-    const slab = box(rx0, RY, xi1, NY - .3, F, F + .2, fl, { walk:true }); box(rx0, RY, xi1, RY + .05, F + .2, F + .42, black); box(xi1 - .11, RY, xi1 - .06, NY - .4, F + .2, F + .42, black); box(rx0, RY, rx0 + .05, NY - .4, F + .2, F + .42, black);
+  // ---- 琴房兩間（門都開著；302 與隔壁左右對稱）：直立鋼琴、百葉窗、冷氣、窗簾、木框吸音板
+  const RMK = 385.3, RY = 506, RW = 192.75;                                  // 對稱軸 x = 192.65（兩間共用隔牆）
+  box(192.55, RY - .2, RW, NY - .35, F, CE, white, { block:true });
+  { const fl = M(0xffffff, .9); fl.map = tex(128, 128, g => { g.fillStyle = '#aaa8a3'; g.fillRect(0, 0, 128, 128); for (let i = 0; i < 2200; i++){ g.fillStyle = i % 2 ? 'rgba(255,255,255,.22)' : 'rgba(60,60,60,.2)'; g.fillRect(Math.random()*128, Math.random()*128, 2, 2); } }, [2, 6]);
     const slat = M(0xffffff, .6, { emissive:0xc9cfb8, emissiveIntensity:.35 }); slat.map = tex(32, 64, g => { g.fillStyle = '#dfe0d0'; g.fillRect(0, 0, 32, 64); g.fillStyle = '#9b9a86'; g.fillRect(0, 54, 32, 10); g.fillStyle = '#f4f5ea'; g.fillRect(0, 0, 32, 8); }, [1, 9]);
-    [[191.2, 194.0], [194.4, 197.2]].forEach(([a, b]) => { box(a, RY, b, RY + .1, F + 2.0, F + 5.0, khaki); const m = (a + b)/2; [[a + .12, m - .06], [m + .06, b - .12]].forEach(([p, q]) => plane((p + q)/2, RY + .115, F + 3.5, q - p, 2.76, slat, 0)); });
-    box(193.2, RY + .05, 195.7, RY + .75, F + 5.05, F + 5.75, M(0xf6f6f3, .4)); box(193.3, RY + .75, 195.6, RY + .77, F + 5.1, F + 5.22, M(0x8c8c88, .6));
-    const wf = M(0xb5793f, .6), pn = M(0xeae7de, .9); box(xi1 - .16, RY + 1, xi1 - .06, 517.6, F + 3.4, F + 5.6, pn); [[3.35, 3.5], [5.5, 5.65]].forEach(([a, b]) => box(xi1 - .2, RY + .9, xi1 - .06, 517.7, F + a, F + b, wf)); [RY + .9, 512.3, 517.6].forEach(y => box(xi1 - .2, y, xi1 - .06, y + .12, F + 3.35, F + 5.65, wf));
-    const pb = M(0x101013, .16), b0 = F + .2; box(196.9, 507.4, 197.9, 510.8, b0, b0 + 2.85, pb); box(195.9, 507.4, 196.9, 510.8, b0 + 1.35, b0 + 1.85, pb); box(196.05, 507.6, 196.5, 510.6, b0 + 1.85, b0 + 1.88, M(0xf6f5ef, .4)); for (let k = 0; k < 20; k++) box(196.3, 507.7 + k*.145, 196.6, 507.77 + k*.145, b0 + 1.88, b0 + 1.93, pb); [507.4, 510.6].forEach(y => box(195.95, y, 196.9, y + .2, b0, b0 + 1.35, pb)); box(196.8, 507.3, 197.95, 510.9, b0 + 2.85, b0 + 2.95, pb);
-    box(194.3, 508.3, 195.2, 509.9, b0 + .95, b0 + 1.15, black); [[194.35, 508.35], [195.05, 508.35], [194.35, 509.75], [195.05, 509.75]].forEach(([x, y]) => box(x, y, x + .1, y + .1, b0, b0 + .95, black)); hid(194.3, 507.3, 198, 510.9);
-    box(D1[0] + .02, NY - 2.45, D1[0] + .14, NY - .3, F + .22, HD - .08, doorM, { block:true }); lever(D1[0] + .3, NY - 2.35, F + 2.2);   // 往內開的門扇
-    [[191.5, 514], [195.2, 514]].forEach(([x, y]) => { box(x, y - 1.3, x + .7, y + 1.3, CE - .05, CE + .01, lit); });
-    const l = new THREE.PointLight(0xfff8ee, 11, 26, 1.4), v = W(194.3, 513); l.position.set(v.x, CE - 1.5, -v.y); scene.add(l); }
+    const wf = M(0xb5793f, .6), pn = M(0xeae7de, .9), pb = M(0x101013, .16), keyM = M(0xf6f5ef, .4), acM = M(0xf6f6f3, .4), acV = M(0x8c8c88, .6);
+    const practice = mir => { const X = x => mir ? RMK - x : x, b = (x1, y1, x2, y2, h0, h1, m, o) => mir ? box(X(x2), y1, X(x1), y2, h0, h1, m, o) : box(x1, y1, x2, y2, h0, h1, m, o);
+      jamb(mir ? D2 : D1); b(RW, RY - .2, xi1, RY, F, CE, white, { block:true }); b(xi1 - .06, RY, xi1, NY - .35, F, CE, white); if (mir) b(xi1, RY - .2, xi1 + .2, NY - .35, F, CE, white, { block:true });
+      b(RW, RY, xi1, NY - .3, F, F + .2, fl, { walk:true }); b(RW, RY, xi1, RY + .05, F + .2, F + .42, black); b(xi1 - .11, RY, xi1 - .06, NY - .4, F + .2, F + .42, black); b(RW, RY, RW + .05, NY - .4, F + .2, F + .42, black);
+      [[193.0, 195.2], [195.5, 197.7]].forEach(([c, d]) => { b(c, RY, d, RY + .1, F + 2.0, F + 5.0, khaki); const m = (c + d)/2; [[c + .12, m - .05], [m + .05, d - .12]].forEach(([u, v]) => plane(X((u + v)/2), RY + .115, F + 3.5, v - u, 2.76, slat, 0)); });
+      b(194.1, RY + .05, 196.6, RY + .75, F + 5.05, F + 5.75, acM); b(194.2, RY + .75, 196.5, RY + .77, F + 5.1, F + 5.22, acV);
+      b(xi1 - .16, RY + 1, xi1 - .06, 517.6, F + 3.4, F + 5.6, pn); [[3.35, 3.5], [5.5, 5.65]].forEach(([h, k]) => b(xi1 - .2, RY + .9, xi1 - .06, 517.7, F + h, F + k, wf)); [RY + .9, 512.3, 517.6].forEach(y => b(xi1 - .2, y, xi1 - .06, y + .12, F + 3.35, F + 5.65, wf));
+      const b0 = F + .2; b(196.9, 507.4, 197.9, 510.8, b0, b0 + 2.85, pb); b(195.9, 507.4, 196.9, 510.8, b0 + 1.35, b0 + 1.85, pb); b(196.05, 507.6, 196.5, 510.6, b0 + 1.85, b0 + 1.88, keyM); for (let k = 0; k < 20; k++) b(196.3, 507.7 + k*.145, 196.6, 507.77 + k*.145, b0 + 1.88, b0 + 1.93, pb); [507.4, 510.6].forEach(y => b(195.95, y, 196.9, y + .2, b0, b0 + 1.35, pb)); b(196.8, 507.3, 197.95, 510.9, b0 + 2.85, b0 + 2.95, pb);
+      b(194.5, 508.3, 195.4, 509.9, b0 + .95, b0 + 1.15, black); [[194.55, 508.35], [195.25, 508.35], [194.55, 509.75], [195.25, 509.75]].forEach(([x, y]) => b(x, y, x + .1, y + .1, b0, b0 + .95, black)); b(194.5, 507.3, 198, 510.9, F, F + 3.4, HID, { block:true });
+      // 往內開的門扇（靠共用隔牆）：觀景窗、把手；302 門牌在門扇正面
+      const e0 = D1[0] + .02, e1 = e0 + .12, yc = NY - 1.4; b(e0, NY - 2.45, e1, NY - .3, F + .22, HD - .08, doorM, { block:true });
+      b(e1, yc - .28, e1 + .03, yc + .28, F + 2.75, F + 3.6, khaki); b(e1 + .03, yc - .2, e1 + .05, yc + .2, F + 2.83, F + 3.52, M(0xaeb4ae, .25)); b(e1, NY - 2.33, e1 + .1, NY - 2.25, F + 2.1, F + 2.32, steel); b(e1 + .06, NY - 2.33, e1 + .12, NY - 1.95, F + 2.26, F + 2.32, steel);
+      if (mir) plane(X(e1 + .02), yc, F + 3.78, .42, .15, plate('302'), -Math.PI/2);
+      [194.2, 196.3].forEach(x => b(x, 512.7, x + .6, 515.3, CE - .05, CE + .01, lit));
+      const l = new THREE.PointLight(0xfff8ee, 11, 26, 1.4), v = W(X(195.3), 513); l.position.set(v.x, CE - 1.5, -v.y); scene.add(l); };
+    practice(false); practice(true); }
   // ---- 綠色公布欄（音樂班消息…）、冷氣、分享器
   { const bd = M(0xffffff, .9); bd.map = tex(1024, 300, g => { g.fillStyle = '#137a4d'; g.fillRect(0, 0, 1024, 300); const tag = (t, x, y, w) => { g.fillStyle = '#f0ecc0'; g.fillRect(x, y, w, 24); g.fillStyle = '#2f4a2c'; g.font = 'bold 18px "PingFang TC","Microsoft JhengHei",sans-serif'; g.textAlign = 'center'; g.fillText(t, x + w/2, y + 19); };
       tag('樂團消息', 170, 14, 90); tag('音樂班消息', 660, 14, 108);
@@ -8609,7 +8617,7 @@ const __cdOpen0 = scene.children.length;
   const bei = M(0xc4b49d, .95, { side:THREE.DoubleSide }); cur(186.7, 197.7, SY - .3, bei, F + 4.75, CE - .15); cur(186.7, 191.9, SY - .16, bei, F + .1, F + 4.85); cur(192, 197.7, SY - .16, bei, F + .1, F + 4.85); hid(186.6, SY - .1, xi1, SY + .1, 5);
   cur(180.2, 184.8, SY - .3, bei, F + 4.65, CE - .5); cur(182.65, 184.8, SY - .16, bei, F + .1, F + 4.75); hid(182.6, SY - .1, 184.9, SY + .1, 5);
   [189.0, 191.95, 194.8].forEach(x => box(x - .04, SY - .28, x + .04, SY - .05, F, F + 4.8, khaki)); box(186.6, SY - .05, xi1, SY + .2, F, F + .1, khaki); [191.6, 192.05].forEach(x => box(x, SY - .32, x + .22, SY - .28, F + 2.0, F + 2.65, brass)); box(182.62, SY - .3, 182.8, SY - .26, F + 2.0, F + 2.65, brass);
-  { const br = M(0x9a7d58, .95, { side:THREE.DoubleSide }); cur(190.7, 193.1, 506.35, br, F + 5.05, CE - .35); cur(195.8, 198.0, 506.35, br, F + 5.05, CE - .35); cur(193.0, 195.9, 506.25, br, F + 5.85, CE - .35); cur(197.2, 198.0, 506.3, br, F + 2.0, F + 5.2); }   // 琴房的咖啡色窗簾
+  { const br = M(0x9a7d58, .95, { side:THREE.DoubleSide }); [0, 1].forEach(mr => [[192.8, 194.1, 506.35, 5.05, 0], [196.6, 198.0, 506.35, 5.05, 0], [194.0, 196.7, 506.25, 5.85, 0], [197.2, 198.0, 506.3, 2.0, 5.2]].forEach(([c, d, y, h, t]) => cur(mr ? RMK - d : c, mr ? RMK - c : d, y, br, F + h, t ? F + t : CE - .35))); }   // 琴房的咖啡色窗簾
   { const g = place(180.4 + .25, SY - 1.2, -Math.PI/2 - .22), w = 2.15, h = 4.7; [[-w/2 + .12, .24], [w/2 - .12, .24]].forEach(([q, t]) => put(g, Bx(t, h, .12), khaki, q, h/2 + .05, 0)); [[h - .08, .26], [2.15, .3], [.2, .3]].forEach(([y, t]) => put(g, Bx(w, t, .12), khaki, 0, y, 0)); put(g, Bx(w - .4, 1.8, .06), khaki, 0, 1.15, 0); put(g, Bx(w - .4, 2.3, .04), M(0xd9d6c6, .9), 0, 3.4, 0); [-1, 1].forEach(s => put(g, Bx(.2, .6, .05), brass, w/2 - .12, 2.4, s*.09)); hid(180.2, SY - 2.3, 180.95, SY - .1, 4.6); }
   // 儲藏空間（門後）：酒紅色布、譜架與樂器箱
   { const mr = M(0x5c0f1c, .95); box(xi0 + 24, yi1 - .05, xi1, yi1, F, CE, white); box(181.9, SY + 1.5, 184.4, yi1 - .1, F, F + 3.7, mr); box(177.0, SY + 1.7, 179.6, yi1 - .1, F, F + 2.4, black); box(184.6, SY + 1.2, 187.5, yi1 - .1, F, F + 2.0, M(0x2a2b30, .7)); hid(181.8, SY + 1.4, 187.6, yi1); hid(176.9, SY + 1.6, 179.7, yi1); box(180.3, SY + 2.6, 181.3, yi1 - .2, F, F + 1.2, M(0x8a5a32, .7), { block:true }); }
@@ -9368,7 +9376,7 @@ const ROOMS = [
   { b:'Q', n:'B1', name:'簡報室', at:[170,514] },
   { b:'Q', n:'1F', name:'管樂室', at:[175,514] },
   { b:'Q', n:'2F', name:'合奏教室', at:[187,526] },
-  { b:'Q', n:'2F', name:'琴房302', at:[187.8,512.5] },
+  { b:'Q', n:'2F', name:'琴房302', at:[190,513.5] },
   { b:'I', n:'1F', name:'射擊教室', at:[505,582] },
   { b:'G', n:'1F', name:'體育組辦公室', at:[485,606] },
   { b:'G', n:'1F', name:'器材室', at:[486,640] },
